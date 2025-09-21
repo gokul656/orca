@@ -14,11 +14,10 @@
         },
         {
             "name": "sanctions_unable_to_dismiss_decision_task",
-            "type": "DOMAIN",
+            "type": "REST",
             "restConfig": {
                 "method": "GET",
-                "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
-                "endpoint": "api/v1/users"
+                "URL": "https://6763f44917ec5852caea961f.mockapi.io/api/v1/users"
             },
             "description": "Decision task for cases where sanctions cannot be dismissed",
             "isAsync": false,
@@ -42,8 +41,7 @@
                         "inputParameters": {},
                         "restConfig": {
                             "method": "GET",
-                            "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
-                            "endpoint": "api/v1/users"
+                            "URL": "https://6763f44917ec5852caea961f.mockapi.io/api/v1/users"
                         },
                         "type": "DOMAIN",
                         "isAsync": false,
@@ -54,8 +52,7 @@
                         "inputParameters": {},
                         "restConfig": {
                             "method": "GET",
-                            "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
-                            "endpoint": "api/v1/users"
+                            "URL": "https://6763f44917ec5852caea961f.mockapi.io/api/v1/users"
                         },
                         "type": "DOMAIN",
                         "isAsync": false,

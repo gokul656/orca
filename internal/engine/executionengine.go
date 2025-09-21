@@ -53,7 +53,7 @@ func (e *ExecutionEngine) executeSubTask(ctx *context.RuntimeContext, taskConfig
 }
 
 func (e *ExecutionEngine) execute(ctx *context.RuntimeContext, taskConfig *config.TaskConfig) {
-	task := task.GetTask(taskConfig.Type, ctx)
+	task := task.GetTask(ctx, taskConfig)
 	result := task.Execute(ctx, taskConfig.Config)
 	if result.Error != nil {
 		panic(result.Error)

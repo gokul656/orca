@@ -15,4 +15,14 @@ type TaskConfig struct {
 	IsAsync       bool                     `json:"isAsync"`
 	DataLoad      []string                 `json:"dataLoad"`
 	DecisionCases map[string][]*TaskConfig `json:"decisionCases"`
+
+	RestConfig *RestConfig `json:"restConfig"`
+}
+
+type RestConfig struct {
+	URL         string
+	Method      string
+	Headers     map[string]string
+	Body        interface{} // can be nil or any struct/map for JSON body
+	TimeoutSecs int         // in seconds
 }
