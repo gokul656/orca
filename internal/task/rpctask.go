@@ -2,6 +2,7 @@ package task
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/gokul656/orca/internal/config"
@@ -13,13 +14,15 @@ import (
 )
 
 type RpcTask struct {
+	name        string
 	ExecutedFor string // identifier for domain/platform
 	config      *config.RPCConfig
 	inputs      interface{}
 }
 
-func NewRpcTask(config *config.RPCConfig, input interface{}) *RpcTask {
+func NewRpcTask(name string, config *config.RPCConfig, input interface{}) *RpcTask {
 	return &RpcTask{
+		name:   name,
 		inputs: input,
 		config: config,
 	}
@@ -29,26 +32,33 @@ func (t *RpcTask) GetName() string {
 	return "RPC"
 }
 
-func (t *RpcTask) Execute(ctx *ctx.RuntimeContext) TaskResult {
+func (t *RpcTask) Execute(ctx *ctx.RuntimeContext) (result TaskResult) {
+	result = TaskResult{
+		Output: nil,
+	}
+
 	dataMap, ok := t.inputs.(map[string]interface{})
 	if !ok {
-		panic("fallback for invalid input type")
+		result.Error = errors.New("fallback for invalid input type")
+		return
 	}
 
 	structData, err := structpb.NewStruct(dataMap)
 	if err != nil {
-		panic(err)
+		result.Error = err
+		return
 	}
 
 	conn, err := grpc.NewClient(t.config.URL, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
-		panic(err)
+		result.Error = err
+		return
 	}
 	defer conn.Close()
 
 	client := proto.NewTaskServiceClient(conn)
 	req := &proto.TaskRequest{
-		Method: "some",
+		Method: t.name,
 		Data:   structData,
 	}
 
@@ -57,11 +67,10 @@ func (t *RpcTask) Execute(ctx *ctx.RuntimeContext) TaskResult {
 
 	resp, err := client.ExecuteTask(grpcCtx, req)
 	if err != nil {
-		panic(err)
+		result.Error = err
+		return
 	}
 
-	return TaskResult{
-		Output: resp.GetResult().AsMap(),
-		Error:  nil,
-	}
+	result.Output = resp.GetResult().AsMap()
+	return
 }

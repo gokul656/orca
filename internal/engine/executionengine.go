@@ -3,7 +3,10 @@ package engine
 import (
 	"fmt"
 	"log"
+	"time"
 
+	"github.com/failsafe-go/failsafe-go"
+	"github.com/failsafe-go/failsafe-go/retrypolicy"
 	"github.com/gokul656/orca/internal/config"
 	"github.com/gokul656/orca/internal/context"
 	"github.com/gokul656/orca/internal/task"
@@ -22,7 +25,15 @@ func NewExecutionEngine(registry *config.ServiceRegistry) *ExecutionEngine {
 	}
 }
 
-func (e *ExecutionEngine) Execute(ctx *context.RuntimeContext, taskGroupConfig *config.TaskGroupConfig) (interface{}, error) {
+func (e *ExecutionEngine) Execute(ctx *context.RuntimeContext, taskGroupConfig *config.TaskGroupConfig) (outputs interface{}, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Println("task failed :", r)
+			err = fmt.Errorf("panic: %v", r)
+			outputs = nil
+		}
+	}()
+
 	log.Printf("started workflow: %s", taskGroupConfig.Name)
 
 	// TODO: Check whether we can do a dry-run before execution
@@ -30,7 +41,9 @@ func (e *ExecutionEngine) Execute(ctx *context.RuntimeContext, taskGroupConfig *
 		e.execute(ctx, taskConfig)
 	}
 
-	return ctx.GetOutputs(), nil
+	outputs = ctx.GetOutputs()
+	err = nil
+	return
 }
 
 func (e *ExecutionEngine) executeSubTask(ctx *context.RuntimeContext, taskConfig *config.TaskConfig) {
@@ -54,13 +67,21 @@ func (e *ExecutionEngine) executeSubTask(ctx *context.RuntimeContext, taskConfig
 
 func (e *ExecutionEngine) execute(ctx *context.RuntimeContext, taskConfig *config.TaskConfig) {
 	task := task.GetTask(ctx, e.Registry, taskConfig)
-	result := task.Execute(ctx)
-	if result.Error != nil {
-		panic(result.Error)
-	}
+	err := failsafe.Run(func() error {
+		result := task.Execute(ctx)
+		if result.Error != nil {
+			return result.Error
+		}
 
-	ctx.AddResult(taskConfig.Name, result.Output)
-	e.executeSubTask(ctx, taskConfig)
+		ctx.AddResult(taskConfig.Name, result.Output)
+		e.executeSubTask(ctx, taskConfig)
+
+		return nil
+	}, getDefaultRetryPolicy())
+
+	if err != nil {
+		panic(fmt.Errorf("task failed after retries: %s - %v", taskConfig.Name, err))
+	}
 }
 
 func (e *ExecutionEngine) incrementNesting(ctx *context.RuntimeContext) {
@@ -69,4 +90,15 @@ func (e *ExecutionEngine) incrementNesting(ctx *context.RuntimeContext) {
 
 func (e *ExecutionEngine) checkNestable(ctx *context.RuntimeContext) bool {
 	return ctx.CurrNesting < e.maxNesting
+}
+
+func getDefaultRetryPolicy() retrypolicy.RetryPolicy[any] {
+	return retrypolicy.NewBuilder[any]().
+		WithMaxAttempts(3).
+		WithDelay(time.Second * 1).
+		WithMaxRetries(3).
+		OnRetry(func(ee failsafe.ExecutionEvent[any]) {
+			log.Printf("Retrying attempt #%d for task: error=%v", ee.Executions(), ee.LastError())
+		}).
+		Build()
 }
