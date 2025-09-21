@@ -13,12 +13,14 @@ import (
 )
 
 type RestTask struct {
-	config *config.RestConfig
-	inputs map[string]interface{}
+	ExecutedFor string // identifier for domain/platform
+	config      *config.RestConfig
+	inputs      interface{}
 }
 
-func NewRestTask(config *config.RestConfig) *RestTask {
+func NewRestTask(config *config.RestConfig, input interface{}) *RestTask {
 	return &RestTask{
+		inputs: input,
 		config: config,
 	}
 }
@@ -27,12 +29,14 @@ func (t *RestTask) GetName() string {
 	return "REST"
 }
 
-func (t *RestTask) Execute(ctx *context.RuntimeContext, taskConfig map[string]interface{}) TaskResult {
+func (t *RestTask) Execute(ctx *context.RuntimeContext) TaskResult {
 	time.Sleep(time.Second * 1)
-	// _, err := DoRequest(t.config)
+	// _, _ = DoRequest(t.config)
 	return TaskResult{
-		Output: "result",
-		Error:  nil,
+		Output: map[string]interface{}{
+			"output": "success result",
+		},
+		Error: nil,
 	}
 }
 

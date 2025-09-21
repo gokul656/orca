@@ -9,7 +9,7 @@ import (
 
 type Task interface {
 	GetName() string
-	Execute(ctx *context.RuntimeContext, taskConfig map[string]interface{}) TaskResult
+	Execute(ctx *context.RuntimeContext) TaskResult
 }
 
 type TaskResult struct {
@@ -17,20 +17,29 @@ type TaskResult struct {
 	Error  error       `json:"error,omitempty"`
 }
 
-func GetTask(ctx *context.RuntimeContext, config *config.TaskConfig) Task {
-	fmt.Printf("executing task: %v\n", config.Name)
-	inputs := context.GenerateInputs(config.Input, *ctx)
+func GetTask(ctx *context.RuntimeContext, serviceRegistry *config.ServiceRegistry, taskConfig *config.TaskConfig) Task {
+	fmt.Printf("executing task: %v\n", taskConfig.Name)
+	inputs := context.GenerateInputs(taskConfig.Input, *ctx)
 
-	switch config.Type {
+	switch taskConfig.Type {
 	case "PLATFORM":
-		return NewPlatformTask(inputs)
+		serviceConfig := serviceRegistry.GetServiceConfiguration("platform")
+		return NewRestTask(config.ToRestConfig(serviceConfig), generatedPayload(taskConfig.Name, inputs))
 	case "DOMAIN":
-		return NewPlatformTask(inputs)
+		serviceConfig := serviceRegistry.GetServiceConfiguration(taskConfig.DomainConfig.Name)
+		return NewRestTask(config.ToRestConfig(serviceConfig), generatedPayload(taskConfig.Name, inputs))
 	case "REST":
-		return NewRestTask(config.RestConfig)
+		return NewRestTask(taskConfig.RestConfig, inputs)
 	case "SWITCH":
 		return NewSwitchTask()
 	default:
-		panic(fmt.Errorf("error unknown task type: %s", config.Type))
+		panic(fmt.Errorf("error unknown task type: %s", taskConfig.Type))
+	}
+}
+
+func generatedPayload(method string, inputs interface{}) map[string]interface{} {
+	return map[string]interface{}{
+		"method": method,
+		"data":   inputs,
 	}
 }

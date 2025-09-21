@@ -18,7 +18,8 @@ type TaskConfig struct {
 	DecisionCases map[string][]*TaskConfig `json:"decisionCases"`
 	Input         map[string]string        `json:"input"`
 
-	RestConfig *RestConfig `json:"restConfig"`
+	RestConfig   *RestConfig   `json:"restConfig"`
+	DomainConfig *DomainConfig `json:"domainConfig"`
 }
 
 type RestConfig struct {
@@ -27,4 +28,8 @@ type RestConfig struct {
 	Headers     map[string]string
 	Body        interface{} // can be nil or any struct/map for JSON body
 	TimeoutSecs int         // in seconds
+}
+
+type DomainConfig struct {
+	Name string `json:"name"`
 }

@@ -14,10 +14,9 @@
         },
         {
             "name": "sanctions_unable_to_dismiss_decision_task",
-            "type": "REST",
-            "restConfig": {
-                "method": "GET",
-                "URL": "https://6763f44917ec5852caea961f.mockapi.io/api/v1/users"
+            "type": "DOMAIN",
+            "domainConfig": {
+                "name": "sar"
             },
             "description": "Decision task for cases where sanctions cannot be dismissed",
             "isAsync": false,

@@ -34,5 +34,6 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 	}
 
 	b, _ := json.Marshal(res)
+	w.Header().Add("Content-Type", "application/json")
 	w.Write(b)
 }

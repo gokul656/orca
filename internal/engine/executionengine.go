@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"fmt"
 	"log"
 
 	"github.com/gokul656/orca/internal/config"
@@ -9,11 +10,14 @@ import (
 )
 
 type ExecutionEngine struct {
+	Registry   *config.ServiceRegistry
 	maxNesting int
 }
 
-func NewExecutionEngine() *ExecutionEngine {
+func NewExecutionEngine(registry *config.ServiceRegistry) *ExecutionEngine {
+	fmt.Printf("registry: %v\n", registry)
 	return &ExecutionEngine{
+		Registry:   registry,
 		maxNesting: 2,
 	}
 }
@@ -49,8 +53,8 @@ func (e *ExecutionEngine) executeSubTask(ctx *context.RuntimeContext, taskConfig
 }
 
 func (e *ExecutionEngine) execute(ctx *context.RuntimeContext, taskConfig *config.TaskConfig) {
-	task := task.GetTask(ctx, taskConfig)
-	result := task.Execute(ctx, taskConfig.Config)
+	task := task.GetTask(ctx, e.Registry, taskConfig)
+	result := task.Execute(ctx)
 	if result.Error != nil {
 		panic(result.Error)
 	}

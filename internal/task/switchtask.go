@@ -13,7 +13,7 @@ func (t *SwitchTask) GetName() string {
 	return "SWITCH"
 }
 
-func (t *SwitchTask) Execute(ctx *context.RuntimeContext, taskConfig map[string]interface{}) TaskResult {
+func (t *SwitchTask) Execute(ctx *context.RuntimeContext) TaskResult {
 	return TaskResult{
 		Output: "success result",
 		Error:  nil,

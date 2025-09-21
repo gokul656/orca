@@ -9,13 +9,19 @@ import (
 	"github.com/go-chi/chi"
 	"github.com/go-chi/chi/middleware"
 	"github.com/gokul656/orca/internal/api"
+	"github.com/gokul656/orca/internal/config"
 	"github.com/gokul656/orca/internal/engine"
+	"gopkg.in/yaml.v2"
 )
+
+//go:embed service_config.yaml
+var serviceConfig []byte
 
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 
-	engine := engine.NewExecutionEngine()
+	registry := loadServiceRegistry()
+	engine := engine.NewExecutionEngine(registry)
 	handler := api.Handler{
 		Engine: engine,
 	}
@@ -30,4 +36,14 @@ func main() {
 
 	http.ListenAndServe(":3000", r)
 
+}
+
+func loadServiceRegistry() *config.ServiceRegistry {
+	var services *config.Services
+	err := yaml.Unmarshal(serviceConfig, &services)
+	if err != nil {
+		panic(err)
+	}
+
+	return config.NewServiceRegistry(services)
 }
