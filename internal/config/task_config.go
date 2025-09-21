@@ -1,0 +1,18 @@
+package config
+
+type TaskGroupConfig struct {
+	Name      string        `json:"name"`
+	StartTask string        `json:"startTask"`
+	Tasks     []*TaskConfig `json:"tasks"`
+	DataLoad  []string      `json:"dataLoad"`
+}
+
+type TaskConfig struct {
+	Name          string                   `json:"name"`
+	Type          string                   `json:"type"`
+	Description   string                   `json:"description"`
+	Config        map[string]interface{}   `json:"config"`
+	IsAsync       bool                     `json:"isAsync"`
+	DataLoad      []string                 `json:"dataLoad"`
+	DecisionCases map[string][]*TaskConfig `json:"decisionCases"`
+}

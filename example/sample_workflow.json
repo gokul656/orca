@@ -1,0 +1,122 @@
+{
+    "name": "sanctions_unable_to_dismiss_workflow",
+    "description": "Workflow for handling cases where sanctions cannot be dismissed",
+    "createdBy": "system",
+    "tasks": [
+        {
+            "name": "platform_notify_user",
+            "type": "PLATFORM",
+            "description": "Task to handle cases where sanctions cannot be dismissed",
+            "isAsync": false,
+            "input": {
+                "caseId": "#caseId"
+            }
+        },
+        {
+            "name": "sanctions_unable_to_dismiss_decision_task",
+            "type": "DOMAIN",
+            "restConfig": {
+                "method": "GET",
+                "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
+                "endpoint": "api/v1/users"
+            },
+            "description": "Decision task for cases where sanctions cannot be dismissed",
+            "isAsync": false,
+            "input": {
+                "caseId": "#platform_notify_user['result']"
+            },
+            "output": {
+                "sanctions_case_status_validation_task": "#platform_notify_user['result']"
+            }
+        },
+        {
+            "name": "decision_outcome",
+            "inputParameters": {
+                "switchCaseValue": "#platform_notify_user['sanctions_case_status_validation_task']"
+            },
+            "type": "SWITCH",
+            "decisionCases": {
+                "PEP_WF_A_UN2DISMISSL1_RVWL2": [
+                    {
+                        "name": "sanctions_sla_patch_worker",
+                        "inputParameters": {},
+                        "restConfig": {
+                            "method": "GET",
+                            "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
+                            "endpoint": "api/v1/users"
+                        },
+                        "type": "DOMAIN",
+                        "isAsync": false,
+                        "input": {}
+                    },
+                    {
+                        "name": "esc_to_l2_output_variable",
+                        "inputParameters": {},
+                        "restConfig": {
+                            "method": "GET",
+                            "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
+                            "endpoint": "api/v1/users"
+                        },
+                        "type": "DOMAIN",
+                        "isAsync": false,
+                        "input": {}
+                    }
+                ],
+                "PEP_WF_A_REF2CIP": [
+                    {
+                        "name": "sanctions_refer_to_cip_worker",
+                        "inputParameters": {},
+                        "restConfig": {
+                            "method": "GET",
+                            "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
+                            "endpoint": "api/v1/users"
+                        },
+                        "type": "DOMAIN",
+                        "isAsync": false
+                    },
+                    {
+                        "name": "refer_to_cip_output_variable",
+                        "inputParameters": {},
+                        "restConfig": {
+                            "method": "GET",
+                            "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
+                            "endpoint": "api/v1/users"
+                        },
+                        "type": "DOMAIN",
+                        "isAsync": false
+                    }
+                ],
+                "DEFAULT": [
+                    {
+                        "name": "platform_notify_user",
+                        "type": "PLATFORM",
+                        "description": "Task to handle cases where sanctions cannot be dismissed",
+                        "isAsync": false,
+                        "input": {
+                            "caseId": "sanctions_case_status_validation_task"
+                        }
+                    },
+                    {
+                        "name": "decision_outcome",
+                        "type": "SWITCH",
+                        "description": "Task to handle cases where sanctions cannot be dismissed",
+                        "isAsync": false,
+                        "decisionCases": {
+                            "DEFAULT": [
+                                {
+                                    "name": "platform_notify_user",
+                                    "type": "PLATFORM",
+                                    "description": "Task to handle cases where sanctions cannot be dismissed",
+                                    "isAsync": false,
+                                    "input": {
+                                        "caseId": "sanctions_case_status_validation_task"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}
