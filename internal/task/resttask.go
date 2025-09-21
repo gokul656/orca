@@ -35,6 +35,7 @@ func (t *RestTask) Execute(ctx *context.RuntimeContext) TaskResult {
 	return TaskResult{
 		Output: map[string]interface{}{
 			"output": "success result",
+			"result": "PEP_WF_A_REF2CIP",
 		},
 		Error: nil,
 	}
@@ -55,10 +56,11 @@ func DoRequest(cfg *config.RestConfig) (interface{}, error) {
 		return nil, err
 	}
 
-	// Set headers
-	for k, v := range cfg.Headers {
-		req.Header.Set(k, v)
-	}
+	// TODO: add headers
+	// for k, v := range cfg.Headers {
+	// 	req.Header.Set(k, v)
+	// }
+
 	// Default to JSON for POST/PUT
 	if cfg.Method == http.MethodPost || cfg.Method == http.MethodPut {
 		req.Header.Set("Content-Type", "application/json")

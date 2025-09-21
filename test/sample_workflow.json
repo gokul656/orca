@@ -45,8 +45,8 @@
         },
         {
             "name": "decision_outcome",
-            "inputParameters": {
-                "switchCaseValue": "#platform_notify_user['sanctions_case_status_validation_task']"
+            "input": {
+                "switchCaseValue": "$.sanctions_case_status_validation_task.result"
             },
             "type": "SWITCH",
             "decisionCases": {
@@ -83,7 +83,18 @@
                             "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
                             "endpoint": "api/v1/users"
                         },
-                        "type": "DOMAIN",
+                        "type": "REST",
+                        "isAsync": false
+                    },
+                    {
+                        "name": "rpc_task",
+                        "input": {
+                            "caseId": "$.platform_notify_user.output"
+                        },
+                        "rpcConfig": {
+                            "url": "localhost:9090"
+                        },
+                        "type": "RPC",
                         "isAsync": false
                     },
                     {
@@ -94,7 +105,7 @@
                             "baseURL": "https://6763f44917ec5852caea961f.mockapi.io",
                             "endpoint": "api/v1/users"
                         },
-                        "type": "DOMAIN",
+                        "type": "REST",
                         "isAsync": false
                     }
                 ],

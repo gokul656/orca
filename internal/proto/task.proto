@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package tasks;
+
+option go_package = "internal/proto;proto";
+
+option java_package = "com.example.demo"; // TODO: Need to update class name
+option java_outer_classname = "TaskProto";
+
+import "google/protobuf/struct.proto";
+
+message TaskRequest {
+  string method = 1;
+  google.protobuf.Struct data = 2;
+}
+
+message TaskResponse {
+  string status = 1;
+  google.protobuf.Struct result = 2;
+}
+
+service TaskService {
+  rpc ExecuteTask(TaskRequest) returns (TaskResponse);
+}

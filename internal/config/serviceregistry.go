@@ -1,14 +1,17 @@
 package config
 
+import "fmt"
+
 type Services struct {
 	Services []*ServiceConfiguration `yaml:"services"`
 }
 
 type ServiceConfiguration struct {
-	Name           string `yaml:"name"`
-	URL            string `yaml:"url"`
-	Headers        string `yaml:"headers"`
-	TimeoutSeconds int    `yaml:"timeoutSeconds"`
+	Name           string   `yaml:"name"`
+	URL            string   `yaml:"url"`
+	Headers        []string `yaml:"headers"`
+	RPCSupported   bool     `yaml:"rpcSupported"`
+	TimeoutSeconds int      `yaml:"timeoutSeconds"`
 }
 
 type ServiceRegistry struct {
@@ -27,7 +30,12 @@ func NewServiceRegistry(services *Services) *ServiceRegistry {
 }
 
 func (s *ServiceRegistry) GetServiceConfiguration(name string) *ServiceConfiguration {
-	return s.Registry[name]
+	config, ok := s.Registry[name]
+	if !ok {
+		panic(fmt.Errorf("service configuration not found: %s", name))
+	}
+
+	return config
 }
 
 func ToRestConfig(serviceConfig *ServiceConfiguration) *RestConfig {
@@ -35,5 +43,12 @@ func ToRestConfig(serviceConfig *ServiceConfiguration) *RestConfig {
 		URL:         serviceConfig.URL,
 		Method:      "POST",
 		TimeoutSecs: serviceConfig.TimeoutSeconds,
+	}
+}
+
+func ToRPCConfig(serviceConfig *ServiceConfiguration) *RPCConfig {
+	return &RPCConfig{
+		URL:     serviceConfig.URL,
+		Headers: serviceConfig.Headers,
 	}
 }

@@ -22,14 +22,22 @@ func GetTask(ctx *context.RuntimeContext, serviceRegistry *config.ServiceRegistr
 	inputs := context.GenerateInputs(taskConfig.Input, *ctx)
 
 	switch taskConfig.Type {
-	case "PLATFORM":
-		serviceConfig := serviceRegistry.GetServiceConfiguration("platform")
-		return NewRestTask(config.ToRestConfig(serviceConfig), generatedPayload(taskConfig.Name, inputs))
-	case "DOMAIN":
-		serviceConfig := serviceRegistry.GetServiceConfiguration(taskConfig.DomainConfig.Name)
+	case "PLATFORM", "DOMAIN":
+		serviceName := "platform"
+		if taskConfig.Type != "PLATFORM" {
+			serviceName = taskConfig.DomainConfig.Name
+		}
+
+		serviceConfig := serviceRegistry.GetServiceConfiguration(serviceName)
+		if serviceConfig.RPCSupported {
+			return NewRpcTask(config.ToRPCConfig(serviceConfig), inputs)
+		}
+
 		return NewRestTask(config.ToRestConfig(serviceConfig), generatedPayload(taskConfig.Name, inputs))
 	case "REST":
 		return NewRestTask(taskConfig.RestConfig, inputs)
+	case "RPC":
+		return NewRpcTask(taskConfig.RPCConfig, inputs)
 	case "SWITCH":
 		return NewSwitchTask()
 	default:

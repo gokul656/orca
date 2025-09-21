@@ -19,15 +19,21 @@ type TaskConfig struct {
 	Input         map[string]string        `json:"input"`
 
 	RestConfig   *RestConfig   `json:"restConfig"`
+	RPCConfig    *RPCConfig    `json:"rpcConfig"`
 	DomainConfig *DomainConfig `json:"domainConfig"`
 }
 
 type RestConfig struct {
-	URL         string
-	Method      string
-	Headers     map[string]string
-	Body        interface{} // can be nil or any struct/map for JSON body
-	TimeoutSecs int         // in seconds
+	URL         string      `json:"url,omitempty"`
+	Method      string      `json:"method,omitempty"`
+	Headers     []string    `json:"headers,omitempty"`
+	Body        interface{} `json:"body,omitempty"`         // can be nil or any struct/map for JSON body
+	TimeoutSecs int         `json:"timeout_secs,omitempty"` // in seconds
+}
+
+type RPCConfig struct {
+	URL     string   `json:"url"`
+	Headers []string `json:"headers"`
 }
 
 type DomainConfig struct {

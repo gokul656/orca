@@ -1,10 +1,10 @@
 services:
   - name: platform
-    url: http://localhost:8000/api/platform
-    headers: application-type
+    url: localhost:9090
+    rpcSupported: true
   - name: sar
-    url: http://localhost:8000/api/sar
-    headers: application-type
+    url: localhost:9090
+    rpcSupported: true
   - name: brm
-    url: http://localhost:8000/api/brm
-    headers: application-type
+    url: localhost:9090
+    rpcSupported: true

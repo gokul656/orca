@@ -36,11 +36,11 @@ func (e *ExecutionEngine) Execute(ctx *context.RuntimeContext, taskGroupConfig *
 func (e *ExecutionEngine) executeSubTask(ctx *context.RuntimeContext, taskConfig *config.TaskConfig) {
 	if taskConfig.Type == "SWITCH" {
 		if !e.checkNestable(ctx) {
-			panic("error max nesting achived")
+			panic("error max nesting achieved")
 		}
 		e.incrementNesting(ctx)
 
-		result := "DEFAULT"
+		result := ctx.ParseExpr(taskConfig.Input["switchCaseValue"]).(string)
 		taskList, ok := taskConfig.DecisionCases[result]
 		if !ok {
 			taskList = taskConfig.DecisionCases["DEFAULT"]
