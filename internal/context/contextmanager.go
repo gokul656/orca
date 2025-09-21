@@ -5,18 +5,20 @@ import (
 )
 
 type RuntimeContext struct {
-	taskId  string
-	outputs map[string]interface{}
-	input   map[string]interface{} // bound to task
-	request map[string]interface{} // bound to api
+	CurrNesting int
+	taskId      string
+	outputs     map[string]interface{}
+	input       map[string]interface{} // bound to task
+	request     map[string]interface{} // bound to api
 }
 
 func NewRuntimeContext(request map[string]interface{}) *RuntimeContext {
 	return &RuntimeContext{
-		taskId:  uuid.NewString(),
-		input:   make(map[string]interface{}),
-		outputs: make(map[string]interface{}),
-		request: request,
+		CurrNesting: 0,
+		taskId:      uuid.NewString(),
+		input:       make(map[string]interface{}),
+		outputs:     make(map[string]interface{}),
+		request:     request,
 	}
 }
 

@@ -1,24 +1,20 @@
 package engine
 
 import (
-	"fmt"
 	"log"
 
 	"github.com/gokul656/orca/internal/config"
 	"github.com/gokul656/orca/internal/context"
 	"github.com/gokul656/orca/internal/task"
-	"github.com/oliveagle/jsonpath"
 )
 
 type ExecutionEngine struct {
-	maxNesting  int
-	currNesting int
+	maxNesting int
 }
 
 func NewExecutionEngine() *ExecutionEngine {
 	return &ExecutionEngine{
-		maxNesting:  2,
-		currNesting: 0,
+		maxNesting: 2,
 	}
 }
 
@@ -30,18 +26,15 @@ func (e *ExecutionEngine) Execute(ctx *context.RuntimeContext, taskGroupConfig *
 		e.execute(ctx, taskConfig)
 	}
 
-	res, _ := jsonpath.JsonPathLookup(ctx.GetOutputs(), "$.platform_notify_user")
-	fmt.Println(res)
-
 	return ctx.GetOutputs(), nil
 }
 
 func (e *ExecutionEngine) executeSubTask(ctx *context.RuntimeContext, taskConfig *config.TaskConfig) {
 	if taskConfig.Type == "SWITCH" {
-		if !e.checkNestable() {
+		if !e.checkNestable(ctx) {
 			panic("error max nesting achived")
 		}
-		e.incrementNesting()
+		e.incrementNesting(ctx)
 
 		result := "DEFAULT"
 		taskList, ok := taskConfig.DecisionCases[result]
@@ -66,10 +59,10 @@ func (e *ExecutionEngine) execute(ctx *context.RuntimeContext, taskConfig *confi
 	e.executeSubTask(ctx, taskConfig)
 }
 
-func (e *ExecutionEngine) incrementNesting() {
-	e.currNesting++
+func (e *ExecutionEngine) incrementNesting(ctx *context.RuntimeContext) {
+	ctx.CurrNesting++
 }
 
-func (e *ExecutionEngine) checkNestable() bool {
-	return e.currNesting < e.maxNesting
+func (e *ExecutionEngine) checkNestable(ctx *context.RuntimeContext) bool {
+	return ctx.CurrNesting < e.maxNesting
 }

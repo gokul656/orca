@@ -18,8 +18,7 @@ type TaskResult struct {
 }
 
 func GetTask(ctx *context.RuntimeContext, config *config.TaskConfig) Task {
-
-	fmt.Printf("config.Name: %v\n", config.Name)
+	fmt.Printf("executing task: %v\n", config.Name)
 	inputs := context.GenerateInputs(config.Input, *ctx)
 
 	switch config.Type {

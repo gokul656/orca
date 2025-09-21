@@ -9,13 +9,14 @@ type TaskGroupConfig struct {
 
 type TaskConfig struct {
 	Name          string                   `json:"name"`
+	Label         string                   `json:"label"`
 	Type          string                   `json:"type"`
 	Description   string                   `json:"description"`
 	Config        map[string]interface{}   `json:"config"`
 	IsAsync       bool                     `json:"isAsync"`
 	DataLoad      []string                 `json:"dataLoad"`
 	DecisionCases map[string][]*TaskConfig `json:"decisionCases"`
-	Input         map[string]string `json:"input"`
+	Input         map[string]string        `json:"input"`
 
 	RestConfig *RestConfig `json:"restConfig"`
 }

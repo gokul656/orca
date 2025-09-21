@@ -28,10 +28,11 @@ func (t *RestTask) GetName() string {
 }
 
 func (t *RestTask) Execute(ctx *context.RuntimeContext, taskConfig map[string]interface{}) TaskResult {
-	_, err := DoRequest(t.config)
+	time.Sleep(time.Second * 1)
+	// _, err := DoRequest(t.config)
 	return TaskResult{
 		Output: "result",
-		Error:  err,
+		Error:  nil,
 	}
 }
 

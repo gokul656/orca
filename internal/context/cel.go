@@ -1,7 +1,6 @@
 package context
 
 import (
-	"encoding/json"
 	"fmt"
 
 	"github.com/oliveagle/jsonpath"
@@ -19,8 +18,6 @@ func parseExpr(expression string, env RuntimeContext) (interface{}, error) {
 		return res, nil
 	}
 
-	b, _ := json.Marshal(env.outputs)
-	fmt.Println(string(b))
 	return nil, fmt.Errorf("expression %q not found in outputs or request: %v", expression, err)
 }
 

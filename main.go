@@ -2,26 +2,32 @@ package main
 
 import (
 	_ "embed"
-	"encoding/json"
-	"fmt"
+	"log"
+	"net/http"
+	"runtime"
 
-	"github.com/gokul656/orca/internal/config"
-	"github.com/gokul656/orca/internal/context"
+	"github.com/go-chi/chi"
+	"github.com/go-chi/chi/middleware"
+	"github.com/gokul656/orca/internal/api"
 	"github.com/gokul656/orca/internal/engine"
 )
 
-//go:embed test/sample_workflow.json
-var buffer []byte
-
 func main() {
+	runtime.GOMAXPROCS(runtime.NumCPU())
 
-	taskGroupConfig := &config.TaskGroupConfig{}
-	_ = json.Unmarshal(buffer, taskGroupConfig)
-
-	context := context.NewRuntimeContext(map[string]interface{}{
-		"caseId": "CASE_1234",
-	})
 	engine := engine.NewExecutionEngine()
+	handler := api.Handler{
+		Engine: engine,
+	}
 
-	fmt.Println(engine.Execute(context, taskGroupConfig))
+	go func() {
+		log.Println(http.ListenAndServe("localhost:6060", nil))
+	}()
+
+	r := chi.NewRouter()
+	r.Use(middleware.Logger)
+	r.Post("/", handler.Handle)
+
+	http.ListenAndServe(":3000", r)
+
 }

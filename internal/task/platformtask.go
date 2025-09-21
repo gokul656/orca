@@ -1,6 +1,8 @@
 package task
 
 import (
+	"time"
+
 	"github.com/gokul656/orca/internal/context"
 )
 
@@ -19,6 +21,7 @@ func (t *PlatformTask) GetName() string {
 }
 
 func (t *PlatformTask) Execute(ctx *context.RuntimeContext, taskConfig map[string]interface{}) TaskResult {
+	time.Sleep(time.Second * 1)
 	return TaskResult{
 		Output: map[string]interface{}{
 			"output": "success result",
