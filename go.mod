@@ -5,6 +5,7 @@ go 1.23.6
 require (
 	github.com/google/cel-go v0.26.1
 	github.com/google/uuid v1.6.0
+	github.com/oliveagle/jsonpath v0.0.0-20180606110733-2e52cf6e6852
 )
 
 require (

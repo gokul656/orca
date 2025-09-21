@@ -9,7 +9,7 @@
             "description": "Task to handle cases where sanctions cannot be dismissed",
             "isAsync": false,
             "input": {
-                "caseId": "#caseId"
+                "caseId": "$.caseId"
             }
         },
         {
@@ -22,10 +22,26 @@
             "description": "Decision task for cases where sanctions cannot be dismissed",
             "isAsync": false,
             "input": {
-                "caseId": "#platform_notify_user['result']"
+                "caseId": "$.platform_notify_user.output"
             },
             "output": {
                 "sanctions_case_status_validation_task": "#platform_notify_user['result']"
+            }
+        },
+        {
+            "name": "sanctions_case_status_validation_task",
+            "type": "REST",
+            "restConfig": {
+                "method": "GET",
+                "URL": "https://6763f44917ec5852caea961f.mockapi.io/api/v1/users"
+            },
+            "description": "Decision task for cases where sanctions cannot be dismissed",
+            "isAsync": false,
+            "input": {
+                "caseId": "$.platform_notify_user.output"
+            },
+            "output": {
+                "sanctions_case_status_validation_task": "platform_notify_user.result"
             }
         },
         {
@@ -90,7 +106,7 @@
                         "description": "Task to handle cases where sanctions cannot be dismissed",
                         "isAsync": false,
                         "input": {
-                            "caseId": "sanctions_case_status_validation_task"
+                            "caseId": "$.sanctions_case_status_validation_task"
                         }
                     },
                     {
@@ -106,7 +122,7 @@
                                     "description": "Task to handle cases where sanctions cannot be dismissed",
                                     "isAsync": false,
                                     "input": {
-                                        "caseId": "sanctions_case_status_validation_task"
+                                        "caseId": "$.sanctions_case_status_validation_task"
                                     }
                                 }
                             ]

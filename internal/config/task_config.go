@@ -15,6 +15,7 @@ type TaskConfig struct {
 	IsAsync       bool                     `json:"isAsync"`
 	DataLoad      []string                 `json:"dataLoad"`
 	DecisionCases map[string][]*TaskConfig `json:"decisionCases"`
+	Input         map[string]string `json:"input"`
 
 	RestConfig *RestConfig `json:"restConfig"`
 }

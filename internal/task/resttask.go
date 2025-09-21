@@ -28,9 +28,9 @@ func (t *RestTask) GetName() string {
 }
 
 func (t *RestTask) Execute(ctx *context.RuntimeContext, taskConfig map[string]interface{}) TaskResult {
-	result, err := DoRequest(t.config)
+	_, err := DoRequest(t.config)
 	return TaskResult{
-		Output: result,
+		Output: "result",
 		Error:  err,
 	}
 }

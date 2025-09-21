@@ -7,6 +7,7 @@ import (
 	"github.com/gokul656/orca/internal/config"
 	"github.com/gokul656/orca/internal/context"
 	"github.com/gokul656/orca/internal/task"
+	"github.com/oliveagle/jsonpath"
 )
 
 type ExecutionEngine struct {
@@ -29,11 +30,13 @@ func (e *ExecutionEngine) Execute(ctx *context.RuntimeContext, taskGroupConfig *
 		e.execute(ctx, taskConfig)
 	}
 
+	res, _ := jsonpath.JsonPathLookup(ctx.GetOutputs(), "$.platform_notify_user")
+	fmt.Println(res)
+
 	return ctx.GetOutputs(), nil
 }
 
 func (e *ExecutionEngine) executeSubTask(ctx *context.RuntimeContext, taskConfig *config.TaskConfig) {
-	fmt.Printf("taskConfig.Name: %v\n", taskConfig.Name)
 	if taskConfig.Type == "SWITCH" {
 		if !e.checkNestable() {
 			panic("error max nesting achived")

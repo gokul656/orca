@@ -13,16 +13,20 @@ type Task interface {
 }
 
 type TaskResult struct {
-	Output interface{}
-	Error  error
+	Output interface{} `json:"output,omitempty"`
+	Error  error       `json:"error,omitempty"`
 }
 
 func GetTask(ctx *context.RuntimeContext, config *config.TaskConfig) Task {
+
+	fmt.Printf("config.Name: %v\n", config.Name)
+	inputs := context.GenerateInputs(config.Input, *ctx)
+
 	switch config.Type {
 	case "PLATFORM":
-		return NewPlatformTask(ctx.GetInputs())
+		return NewPlatformTask(inputs)
 	case "DOMAIN":
-		return NewPlatformTask(ctx.GetInputs())
+		return NewPlatformTask(inputs)
 	case "REST":
 		return NewRestTask(config.RestConfig)
 	case "SWITCH":

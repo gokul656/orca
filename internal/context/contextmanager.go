@@ -1,18 +1,22 @@
 package context
 
-import "github.com/google/uuid"
+import (
+	"github.com/google/uuid"
+)
 
 type RuntimeContext struct {
 	taskId  string
 	outputs map[string]interface{}
-	input   map[string]interface{}
+	input   map[string]interface{} // bound to task
+	request map[string]interface{} // bound to api
 }
 
-func NewRuntimeContext() *RuntimeContext {
+func NewRuntimeContext(request map[string]interface{}) *RuntimeContext {
 	return &RuntimeContext{
 		taskId:  uuid.NewString(),
 		input:   make(map[string]interface{}),
 		outputs: make(map[string]interface{}),
+		request: request,
 	}
 }
 
@@ -24,8 +28,13 @@ func (ctx *RuntimeContext) GetResult(methodName string) interface{} {
 	return ctx.outputs[methodName]
 }
 
-func (ctx *RuntimeContext) ParseExpr(expression string) (string, interface{}) {
-	return parseExpr(expression, ctx.outputs)
+func (ctx *RuntimeContext) ParseExpr(expression string) interface{} {
+	res, err := parseExpr(expression, *ctx)
+	if err != nil {
+		panic(err)
+	}
+
+	return res
 }
 
 func (ctx *RuntimeContext) GetTaskId() string {

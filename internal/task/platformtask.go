@@ -5,10 +5,10 @@ import (
 )
 
 type PlatformTask struct {
-	inputs map[string]interface{}
+	inputs interface{}
 }
 
-func NewPlatformTask(inputs map[string]interface{}) *PlatformTask {
+func NewPlatformTask(inputs interface{}) *PlatformTask {
 	return &PlatformTask{
 		inputs: inputs,
 	}
@@ -20,7 +20,9 @@ func (t *PlatformTask) GetName() string {
 
 func (t *PlatformTask) Execute(ctx *context.RuntimeContext, taskConfig map[string]interface{}) TaskResult {
 	return TaskResult{
-		Output: "success result",
-		Error:  nil,
+		Output: map[string]interface{}{
+			"output": "success result",
+		},
+		Error: nil,
 	}
 }

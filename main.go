@@ -10,7 +10,7 @@ import (
 	"github.com/gokul656/orca/internal/engine"
 )
 
-//go:embed example/sample_workflow.json
+//go:embed test/sample_workflow.json
 var buffer []byte
 
 func main() {
@@ -18,7 +18,9 @@ func main() {
 	taskGroupConfig := &config.TaskGroupConfig{}
 	_ = json.Unmarshal(buffer, taskGroupConfig)
 
-	context := context.NewRuntimeContext()
+	context := context.NewRuntimeContext(map[string]interface{}{
+		"caseId": "CASE_1234",
+	})
 	engine := engine.NewExecutionEngine()
 
 	fmt.Println(engine.Execute(context, taskGroupConfig))
