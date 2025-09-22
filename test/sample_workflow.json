@@ -5,6 +5,7 @@
     "tasks": [
         {
             "name": "platform_notify_user",
+            "label": "platform_notify_user",
             "type": "PLATFORM",
             "description": "Task to handle cases where sanctions cannot be dismissed",
             "isAsync": false,
@@ -14,6 +15,7 @@
         },
         {
             "name": "sanctions_unable_to_dismiss_decision_task",
+            "label": "platform_notify_user_2",
             "type": "DOMAIN",
             "domainConfig": {
                 "name": "sar"
@@ -29,6 +31,7 @@
         },
         {
             "name": "sanctions_case_status_validation_task",
+            "label": "sanctions_case_status_validation_task",
             "type": "REST",
             "restConfig": {
                 "method": "GET",
@@ -37,7 +40,7 @@
             "description": "Decision task for cases where sanctions cannot be dismissed",
             "isAsync": false,
             "input": {
-                "caseId": "$.platform_notify_user.output"
+                "caseId": "$.platform_notify_user_2.output"
             },
             "output": {
                 "sanctions_case_status_validation_task": "platform_notify_user.result"
@@ -45,6 +48,7 @@
         },
         {
             "name": "decision_outcome",
+            "label": "decision_outcome",
             "input": {
                 "switchCaseValue": "$.sanctions_case_status_validation_task.result"
             },
@@ -53,6 +57,7 @@
                 "PEP_WF_A_UN2DISMISSL1_RVWL2": [
                     {
                         "name": "sanctions_sla_patch_worker",
+                        "label": "sanctions_sla_patch_worker",
                         "inputParameters": {},
                         "restConfig": {
                             "method": "GET",
@@ -64,6 +69,7 @@
                     },
                     {
                         "name": "esc_to_l2_output_variable",
+                        "label": "esc_to_l2_output_variable",
                         "inputParameters": {},
                         "restConfig": {
                             "method": "GET",
@@ -77,6 +83,7 @@
                 "PEP_WF_A_REF2CIP": [
                     {
                         "name": "sanctions_refer_to_cip_worker",
+                        "label": "sanctions_refer_to_cip_worker",
                         "inputParameters": {},
                         "restConfig": {
                             "method": "GET",
@@ -88,6 +95,7 @@
                     },
                     {
                         "name": "rpc_task",
+                        "label": "rpc_task",
                         "input": {
                             "caseId": "$.platform_notify_user.output"
                         },
@@ -99,6 +107,7 @@
                     },
                     {
                         "name": "refer_to_cip_output_variable",
+                        "label": "refer_to_cip_output_variable",
                         "inputParameters": {},
                         "restConfig": {
                             "method": "GET",
@@ -112,6 +121,7 @@
                 "DEFAULT": [
                     {
                         "name": "platform_notify_user",
+                        "label": "platform_notify_user_default",
                         "type": "PLATFORM",
                         "description": "Task to handle cases where sanctions cannot be dismissed",
                         "isAsync": false,
@@ -121,6 +131,7 @@
                     },
                     {
                         "name": "decision_outcome",
+                        "label": "decision_outcome_default",
                         "type": "SWITCH",
                         "description": "Task to handle cases where sanctions cannot be dismissed",
                         "isAsync": false,

@@ -78,7 +78,7 @@ func (e *ExecutionEngine) execute(ctx *context.RuntimeContext, taskConfig *confi
 			return result.Error
 		}
 
-		ctx.AddResult(taskConfig.Name, result.Output)
+		ctx.AddResult(taskConfig.Label, result.Output)
 		e.executeSubTask(ctx, taskConfig)
 
 		return nil
@@ -111,7 +111,7 @@ func defaultRetryPolicy() retrypolicy.RetryPolicy[any] {
 }
 
 func defaultTimeoutPolicy() timeout.Timeout[any] {
-	return timeout.NewBuilder[any](1 * time.Second).
+	return timeout.NewBuilder[any](3 * time.Second).
 		OnTimeoutExceeded(func(e failsafe.ExecutionDoneEvent[any]) {
 			log.Printf("timeout exceeded for task #%d for task: error=%v", e.Executions(), e.Error)
 		}).

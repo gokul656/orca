@@ -71,7 +71,6 @@ func (t *RpcTask) Execute(ctx *ctx.RuntimeContext) (result TaskResult) {
 		return
 	}
 
-	time.Sleep(2 * time.Second)
 	result.Output = resp.GetResult().AsMap()
 	return
 }

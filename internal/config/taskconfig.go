@@ -8,8 +8,8 @@ type TaskGroupConfig struct {
 }
 
 type TaskConfig struct {
-	Name          string                   `json:"name"`
-	Label         string                   `json:"label"`
+	Name          string                   `json:"name"`  // method to be executed
+	Label         string                   `json:"label"` // reference name for managing mutliple outputs ( must be unique )
 	Type          string                   `json:"type"`
 	Description   string                   `json:"description"`
 	Config        map[string]interface{}   `json:"config"`
