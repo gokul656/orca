@@ -7,6 +7,8 @@ import (
 
 	"github.com/failsafe-go/failsafe-go"
 	"github.com/failsafe-go/failsafe-go/retrypolicy"
+	"github.com/failsafe-go/failsafe-go/timeout"
+
 	"github.com/gokul656/orca/internal/config"
 	"github.com/gokul656/orca/internal/context"
 	"github.com/gokul656/orca/internal/infra"
@@ -80,7 +82,7 @@ func (e *ExecutionEngine) execute(ctx *context.RuntimeContext, taskConfig *confi
 		e.executeSubTask(ctx, taskConfig)
 
 		return nil
-	}, getDefaultRetryPolicy())
+	}, defaultRetryPolicy(), defaultTimeoutPolicy())
 
 	if err != nil {
 		panic(fmt.Errorf("task failed after retries: %s - %v", taskConfig.Name, err))
@@ -95,13 +97,23 @@ func (e *ExecutionEngine) checkNestable(ctx *context.RuntimeContext) bool {
 	return ctx.CurrNesting < e.maxNesting
 }
 
-func getDefaultRetryPolicy() retrypolicy.RetryPolicy[any] {
+// TODO: buildRetryPolicyFromTaskConfig
+
+func defaultRetryPolicy() retrypolicy.RetryPolicy[any] {
 	return retrypolicy.NewBuilder[any]().
 		WithMaxAttempts(3).
 		WithDelay(time.Second * 1).
 		WithMaxRetries(3).
 		OnRetry(func(ee failsafe.ExecutionEvent[any]) {
 			log.Printf("Retrying attempt #%d for task: error=%v", ee.Executions(), ee.LastError())
+		}).
+		Build()
+}
+
+func defaultTimeoutPolicy() timeout.Timeout[any] {
+	return timeout.NewBuilder[any](1 * time.Second).
+		OnTimeoutExceeded(func(e failsafe.ExecutionDoneEvent[any]) {
+			log.Printf("timeout exceeded for task #%d for task: error=%v", e.Executions(), e.Error)
 		}).
 		Build()
 }
