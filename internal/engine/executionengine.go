@@ -9,17 +9,20 @@ import (
 	"github.com/failsafe-go/failsafe-go/retrypolicy"
 	"github.com/gokul656/orca/internal/config"
 	"github.com/gokul656/orca/internal/context"
+	"github.com/gokul656/orca/internal/infra"
 	"github.com/gokul656/orca/internal/task"
 )
 
 type ExecutionEngine struct {
 	Registry   *config.ServiceRegistry
+	RPCPool    *infra.GrpcPool
 	maxNesting int
 }
 
 func NewExecutionEngine(registry *config.ServiceRegistry) *ExecutionEngine {
 	fmt.Printf("registry: %v\n", registry)
 	return &ExecutionEngine{
+		RPCPool:    infra.NewRPCPool(),
 		Registry:   registry,
 		maxNesting: 2,
 	}
@@ -66,7 +69,7 @@ func (e *ExecutionEngine) executeSubTask(ctx *context.RuntimeContext, taskConfig
 }
 
 func (e *ExecutionEngine) execute(ctx *context.RuntimeContext, taskConfig *config.TaskConfig) {
-	task := task.GetTask(ctx, e.Registry, taskConfig)
+	task := task.GetTask(ctx, e.Registry, e.RPCPool, taskConfig)
 	err := failsafe.Run(func() error {
 		result := task.Execute(ctx)
 		if result.Error != nil {

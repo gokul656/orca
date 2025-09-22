@@ -7,21 +7,22 @@ import (
 
 	"github.com/gokul656/orca/internal/config"
 	ctx "github.com/gokul656/orca/internal/context"
+	"github.com/gokul656/orca/internal/infra"
 	"github.com/gokul656/orca/internal/proto"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
 type RpcTask struct {
+	pool        *infra.GrpcPool
 	name        string
 	ExecutedFor string // identifier for domain/platform
 	config      *config.RPCConfig
 	inputs      interface{}
 }
 
-func NewRpcTask(name string, config *config.RPCConfig, input interface{}) *RpcTask {
+func NewRpcTask(name string, pool *infra.GrpcPool, config *config.RPCConfig, input interface{}) *RpcTask {
 	return &RpcTask{
+		pool:   pool,
 		name:   name,
 		inputs: input,
 		config: config,
@@ -49,12 +50,11 @@ func (t *RpcTask) Execute(ctx *ctx.RuntimeContext) (result TaskResult) {
 		return
 	}
 
-	conn, err := grpc.NewClient(t.config.URL, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err := t.pool.GetOrCreate(t.config.URL) // Don't close the connection
 	if err != nil {
 		result.Error = err
 		return
 	}
-	defer conn.Close()
 
 	client := proto.NewTaskServiceClient(conn)
 	req := &proto.TaskRequest{

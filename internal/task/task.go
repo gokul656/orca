@@ -5,6 +5,7 @@ import (
 
 	"github.com/gokul656/orca/internal/config"
 	"github.com/gokul656/orca/internal/context"
+	"github.com/gokul656/orca/internal/infra"
 )
 
 type Task interface {
@@ -17,7 +18,7 @@ type TaskResult struct {
 	Error  error       `json:"error,omitempty"`
 }
 
-func GetTask(ctx *context.RuntimeContext, serviceRegistry *config.ServiceRegistry, taskConfig *config.TaskConfig) Task {
+func GetTask(ctx *context.RuntimeContext, serviceRegistry *config.ServiceRegistry, rpcPool *infra.GrpcPool, taskConfig *config.TaskConfig) Task {
 	fmt.Printf("executing task: %v\n", taskConfig.Name)
 	inputs := context.GenerateInputs(taskConfig.Input, *ctx)
 
@@ -30,14 +31,14 @@ func GetTask(ctx *context.RuntimeContext, serviceRegistry *config.ServiceRegistr
 
 		serviceConfig := serviceRegistry.GetServiceConfiguration(serviceName)
 		if serviceConfig.RPCSupported {
-			return NewRpcTask(taskConfig.Name, config.ToRPCConfig(serviceConfig), inputs)
+			return NewRpcTask(taskConfig.Name, rpcPool, config.ToRPCConfig(serviceConfig), inputs)
 		}
 
 		return NewRestTask(config.ToRestConfig(serviceConfig), generatedPayload(taskConfig.Name, inputs))
 	case "REST":
 		return NewRestTask(taskConfig.RestConfig, inputs)
 	case "RPC":
-		return NewRpcTask(taskConfig.Name, taskConfig.RPCConfig, inputs)
+		return NewRpcTask(taskConfig.Name, rpcPool, taskConfig.RPCConfig, inputs)
 	case "SWITCH":
 		return NewSwitchTask()
 	default:
